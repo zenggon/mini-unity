@@ -1,0 +1,41 @@
+{
+  "name": "mini-unity-engine",
+  "version": "1.0.0",
+  "description": "开源、轻量、跨平台的 Unity 风格 3D 游戏引擎（Three.js + 自研组件系统 + Capacitor 手机打包）",
+  "type": "module",
+  "main": "js/main.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build:android": "capacitor build android",
+    "build:ios": "capacitor build ios",
+    "sync": "cap sync",
+    "add:android": "cap add android",
+    "add:ios": "cap add ios"
+  },
+  "keywords": [
+    "game-engine",
+    "unity",
+    "3d",
+    "threejs",
+    "mobile",
+    "open-source",
+    "lightweight"
+  ],
+  "author": "MiniUnity Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zenggon/mini-unity.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zenggon/mini-unity/issues"
+  },
+  "homepage": "https://github.com/zenggon/mini-unity#readme",
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  }
+}

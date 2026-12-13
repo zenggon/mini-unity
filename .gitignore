@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# Capacitor 生成的平台与构建产物
+platforms/
+plugins/
+www/
+dist/
+build/
+
+# 本地环境与系统文件
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# 编辑器配置（按需取消注释）
+# .vscode/
+# .idea/

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c1c">
+<meta name="description" content="MiniUnity — 开源、轻量、跨平台的 Unity 风格 3D 游戏引擎">
+<title>MiniUnity — 轻量 3D 引擎</title>
+<link rel="stylesheet" href="./css/editor.css">
+<link rel="stylesheet" href="./css/panels.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 顶部菜单栏 ===== -->
+  <header id="titlebar">
+    <div class="brand">
+      <span class="brand-cube">◆</span>
+      <span class="brand-name">MiniUnity</span>
+      <span class="brand-badge">2026 LTS</span>
+    </div>
+
+    <nav id="menubar" class="menubar">
+      <div class="menu" data-menu="file"><button class="menu-trigger">File</button></div>
+      <div class="menu" data-menu="edit"><button class="menu-trigger">Edit</button></div>
+      <div class="menu" data-menu="gameobject"><button class="menu-trigger">GameObject</button></div>
+      <div class="menu" data-menu="component"><button class="menu-trigger">Component</button></div>
+      <div class="menu" data-menu="window"><button class="menu-trigger">Window</button></div>
+      <div class="menu" data-menu="help"><button class="menu-trigger">Help</button></div>
+    </nav>
+
+    <div class="play-controls" title="运行控制">
+      <button id="btn-play" class="play-btn" title="Play (Ctrl+P)">▶</button>
+      <button id="btn-pause" class="play-btn" title="Pause (Ctrl+Shift+P)">⏸</button>
+      <button id="btn-step" class="play-btn" title="Step">⏭</button>
+    </div>
+
+    <div class="titlebar-right">
+      <button id="btn-undo" class="tb-icon" title="撤销 (Ctrl+Z)">↶</button>
+      <button id="btn-redo" class="tb-icon" title="重做 (Ctrl+Y)">↷</button>
+      <button id="btn-save" class="tb-icon" title="保存场景 (Ctrl+S)">💾</button>
+      <button id="btn-build" class="tb-build" title="构建游戏 (Ctrl+B)">🚀 Build</button>
+      <button id="btn-mobile" class="tb-icon" title="面板模式" hidden>▤</button>
+    </div>
+  </header>
+
+  <!-- 下拉菜单容器 -->
+  <div id="dropdown" class="dropdown" hidden></div>
+
+  <!-- ===== 主体工作区 ===== -->
+  <div id="workspace">
+
+    <!-- 层级面板 -->
+    <aside id="hierarchy-panel" class="panel dock-left">
+      <div class="panel-header">
+        <span class="panel-title">Hierarchy</span>
+        <span class="panel-actions">
+          <button class="mini-btn" id="hierarchy-add" title="创建物体">＋</button>
+        </span>
+      </div>
+      <div class="panel-toolbar">
+        <input id="hierarchy-search" class="search-input" type="text" placeholder="Search…">
+      </div>
+      <div id="hierarchy-tree" class="tree scroll-y" tabindex="0"></div>
+      <div class="panel-footer"><span id="hierarchy-count">0 objects</span></div>
+    </aside>
+
+    <!-- 中央：Scene / Game 视图 -->
+    <main id="center">
+      <div id="view-tabs" class="view-tabs">
+        <button class="view-tab active" data-view="scene">Scene</button>
+        <button class="view-tab" data-view="game">Game</button>
+        <span class="view-tabs-spacer"></span>
+        <span id="play-indicator" class="play-indicator">● Edit Mode</span>
+      </div>
+
+      <div id="view-toolbar" class="view-toolbar">
+        <div class="tool-group" id="transform-tools">
+          <button class="tool-btn" data-tool="none" title="选择 (Q)">▣</button>
+          <button class="tool-btn active" data-tool="translate" title="移动 (W)">✥</button>
+          <button class="tool-btn" data-tool="rotate" title="旋转 (E)">⟳</button>
+          <button class="tool-btn" data-tool="scale" title="缩放 (R)">⤢</button>
+        </div>
+        <span class="tool-sep"></span>
+        <div class="tool-group">
+          <button class="tool-btn active" id="btn-grid" title="网格">▦</button>
+          <button class="tool-btn" id="btn-gizmo" title="坐标轴">⟲</button>
+        </div>
+        <span class="tool-sep"></span>
+        <div class="tool-group launch-group">
+          <button class="tool-btn active" data-view="scene" title="显示场景视图">◐ Scene</button>
+          <button class="tool-btn" data-view="game" title="显示游戏视图">▶ Game</button>
+        </div>
+        <span class="view-toolbar-spacer"></span>
+        <span class="view-stats" id="view-stats">FPS --</span>
+      </div>
+
+      <div id="viewport" class="viewport">
+        <div id="viewport-overlay" class="viewport-overlay"></div>
+        <div id="viewport-hint" class="viewport-hint">左键拖拽旋转 · 滚轮缩放 · 右键平移 · 单击选择物体</div>
+      </div>
+    </main>
+
+    <!-- 检视面板 -->
+    <aside id="inspector-panel" class="panel dock-right">
+      <div class="panel-header">
+        <span class="panel-title">Inspector</span>
+        <span class="panel-actions">
+          <button class="mini-btn" id="inspector-lock" title="锁定">🔒</button>
+          <button class="mini-btn" id="inspector-menu" title="菜单">⋮</button>
+        </span>
+      </div>
+      <div id="inspector-content" class="inspector-content scroll-y">
+        <div class="inspector-empty">
+          <div class="empty-icon">⬡</div>
+          <p>未选中任何物体</p>
+          <span>在 Hierarchy 或 Scene 视图中选择一个 GameObject</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===== 底部面板 ===== -->
+  <div id="bottom-panel" class="bottom-panel">
+    <div class="bottom-tabs">
+      <button class="bottom-tab active" data-tab="project">Project</button>
+      <button class="bottom-tab" data-tab="console">Console <span id="console-badge" class="badge">0</span></button>
+      <span class="bottom-tabs-spacer"></span>
+      <button class="mini-btn" id="bottom-toggle" title="折叠/展开">⌄</button>
+    </div>
+    <div class="bottom-body">
+      <section id="tab-project" class="bottom-content active">
+        <div class="project-assets">
+          <div class="assets-tree">
+            <div class="assets-root">▾ Assets</div>
+            <div class="assets-item" data-asset="cube">◼ Cube.prefab</div>
+            <div class="assets-item" data-asset="sphere">● Sphere.prefab</div>
+            <div class="assets-item" data-asset="cylinder">▮ Cylinder.prefab</div>
+            <div class="assets-item" data-asset="plane">▬ Plane.prefab</div>
+            <div class="assets-item" data-asset="capsule">⬤ Capsule.prefab</div>
+            <div class="assets-item" data-asset="light">☀ Light.prefab</div>
+            <div class="assets-item" data-asset="camera">▣ Camera.prefab</div>
+          </div>
+          <div class="assets-preview">
+            <div class="preview-box" id="asset-preview-box">◼</div>
+            <div class="preview-info" id="asset-preview-info">选择一个预制体</div>
+          </div>
+        </div>
+      </section>
+      <section id="tab-console" class="bottom-content">
+        <div class="console-toolbar">
+          <button class="mini-btn active" data-log="all">全部</button>
+          <button class="mini-btn" data-log="info">信息</button>
+          <button class="mini-btn" data-log="warn">警告</button>
+          <button class="mini-btn" data-log="error">错误</button>
+          <span class="console-spacer"></span>
+          <button class="mini-btn" id="console-clear">清空</button>
+        </div>
+        <div id="console-list" class="console-list scroll-y"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== 状态栏 ===== -->
+  <footer id="statusbar">
+    <span class="status-item">⬡ MiniUnity Engine v1.0.0</span>
+    <span class="status-item" id="status-scene">Scene: SampleScene</span>
+    <span class="status-item" id="status-objects">Objects: 0</span>
+    <span class="status-spacer"></span>
+    <span class="status-item" id="status-mode">Edit Mode</span>
+    <span class="status-item">UTF-8</span>
+  </footer>
+
+  <!-- 移动端面板切换底栏 -->
+  <nav id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-btn active" data-panel="hierarchy">层级</button>
+    <button class="mobile-nav-btn" data-panel="scene">场景</button>
+    <button class="mobile-nav-btn" data-panel="inspector">属性</button>
+    <button class="mobile-nav-btn" data-panel="project">资源</button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
